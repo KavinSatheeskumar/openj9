@@ -3102,8 +3102,9 @@ bool J9::Options::disableMemoryDisclaimIfNeeded(J9JITConfig *jitConfig)
                                                      : omrsysinfo_get_block_device_for_path(disclaimDir);
         OMRBlockDeviceStats deviceStats;
         int32_t recommendedIntervalMs = J9::Options::_minTimeBetweenMemoryDisclaims;
-        bool diskSuitableForDisclaiming = device != NULL && omrsysinfo_get_block_device_stats(device, &deviceStats) == 0
-            && analyzeDiskCharacteristicsForDisclaiming(deviceStats, recommendedIntervalMs);
+        bool diskSuitableForDisclaiming
+            = true; // device != NULL && omrsysinfo_get_block_device_stats(device, &deviceStats) == 0
+                    //&& analyzeDiskCharacteristicsForDisclaiming(deviceStats, recommendedIntervalMs);
 
         // If we couldn't map the disclaim directory or swap area to a device, it could be because we're on
         // a filesystem that obscures that info (e.g. overlayfs, common in containers).
@@ -3126,7 +3127,7 @@ bool J9::Options::disableMemoryDisclaimIfNeeded(J9JITConfig *jitConfig)
                     if (diskStats[i].stats.rdIos > 0 && diskStats[i].stats.rdTicksMs == 0)
                         continue;
                     diskSuitableForDisclaiming
-                        = analyzeDiskCharacteristicsForDisclaiming(diskStats[i].stats, recommendedIntervalMs);
+                        = true; // analyzeDiskCharacteristicsForDisclaiming(diskStats[i].stats, recommendedIntervalMs);
                 }
                 // shouldDisableMemoryDisclaim is set above based on kernel version, page size, and so on,
                 // and checked below to determine if we should disable SCC disclaiming. If we end up on this path
@@ -3242,9 +3243,10 @@ bool J9::Options::disableSCCDisclaimIfNeeded(J9JITConfig *jitConfig)
                     char *sccDevice = omrsysinfo_get_block_device_for_path(javacoreData.cacheDir);
                     OMRBlockDeviceStats deviceStats;
                     int32_t recommendedIntervalMs = J9::Options::_minTimeBetweenSCCDisclaims;
-                    bool diskSuitableForDisclaiming = sccDevice != NULL
-                        && omrsysinfo_get_block_device_stats(sccDevice, &deviceStats) == 0
-                        && analyzeDiskCharacteristicsForDisclaiming(deviceStats, recommendedIntervalMs);
+                    bool diskSuitableForDisclaiming
+                        = true; // sccDevice != NULL
+                                //&& omrsysinfo_get_block_device_stats(sccDevice, &deviceStats) == 0
+                                //&& analyzeDiskCharacteristicsForDisclaiming(deviceStats, recommendedIntervalMs);
 
                     if (TR::Options::getVerboseOption(TR_VerbosePerformance)) {
                         if (!diskSuitableForDisclaiming) {
